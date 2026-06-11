@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>請求書業務マニュアル｜営業向け</title>
+<style>
+  :root {
+    --navy: #1B2D45;
+    --navy-mid: #2E4A6B;
+    --accent: #2F7FC1;
+    --accent-light: #E8F3FB;
+    --border: #D4DDE8;
+    --text: #1A1A2E;
+    --muted: #5C6A7A;
+    --bg: #F7F9FC;
+    --white: #FFFFFF;
+    --warn-bg: #FFF8E6;
+    --warn-border: #F5C842;
+    --np-bg: #EAF4FF;
+    --aumo-bg: #E8F5EE;
+    --np-accent: #2F7FC1;
+    --aumo-accent: #2E7D52;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* Header */
+  .page-header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 36px 48px 28px;
+    border-bottom: 4px solid var(--accent);
+  }
+  .page-header .label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: #8BAAC8;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .page-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+  .page-header .meta {
+    font-size: 12px;
+    color: #8BAAC8;
+  }
+
+  /* Nav tabs */
+  .tab-nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 48px;
+    gap: 0;
+  }
+  .tab-btn {
+    padding: 14px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-btn:hover:not(.active) { color: var(--navy); }
+
+  /* Content */
+  .content {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 48px;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Section */
+  .section { margin-bottom: 40px; }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* Schedule cards: NP vs aumo */
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .schedule-card {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .schedule-card-header {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--white);
+  }
+  .np .schedule-card-header { background: var(--np-accent); }
+  .aumo .schedule-card-header { background: var(--aumo-accent); }
+  .schedule-card-body { background: var(--white); padding: 20px; }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .timeline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-date {
+    min-width: 80px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    padding-top: 1px;
+  }
+  .aumo .timeline-date { color: var(--aumo-accent); }
+  .timeline-text { font-size: 13px; color: var(--text); }
+  .timeline-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Warning box */
+  .warn-box {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-left: 4px solid var(--warn-border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #5A4500;
+    margin-top: 8px;
+  }
+  .warn-box strong { font-weight: 700; }
+
+  /* Request table */
+  .req-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: var(--white);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .req-table thead tr {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .req-table thead th {
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .req-table tbody tr {
+    border-bottom: 1px solid var(--border);
+  }
+  .req-table tbody tr:last-child { border-bottom: none; }
+  .req-table tbody tr:nth-child(even) { background: var(--bg); }
+  .req-table tbody td {
+    padding: 12px 16px;
+    vertical-align: top;
+  }
+  .req-table td:first-child { font-weight: 600; color: var(--navy-mid); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .badge-jobkan { background: #E3EDF8; color: #1A4D8F; }
+  .badge-slack   { background: #E8F3EE; color: #1E6640; }
+  .badge-np      { background: var(--np-bg); color: var(--np-accent); }
+
+  .channel-tag {
+    font-family: "SF Mono", "Consolas", monospace;
+    font-size: 12px;
+    background: #EEF2F7;
+    color: var(--navy-mid);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+
+  .tags-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .info-tag {
+    background: var(--accent-light);
+    color: var(--navy-mid);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+  }
+
+  /* Info note */
+  .info-note {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--navy-mid);
+    margin-top: 16px;
+  }
+
+  /* Footer */
+  .page-footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  /* Debt card */
+  .debt-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--np-accent);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .debt-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .debt-row:last-child { border-bottom: none; }
+  .debt-icon { font-size: 20px; margin-top: 1px; flex-shrink: 0; }
+  .debt-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .debt-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .debt-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    background: var(--np-accent);
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+  }
+  .debt-link:hover { opacity: 0.85; }
+  .unified-timeline {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .utl-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 120px;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .utl-row:last-child { border-bottom: none; }
+  .phase-pre  { border-left: 3px solid var(--accent); }
+  .phase-aumo { border-left: 3px solid var(--aumo-accent); }
+  .phase-np   { border-left: 3px solid var(--np-accent); }
+  .utl-divider {
+    background: var(--navy);
+    color: #8BAAC8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 7px 20px;
+    text-align: center;
+  }
+  .utl-timing {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .utl-date {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+  .utl-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+  .utl-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .utl-badge-col { text-align: right; }
+
+  @media (max-width: 700px) {
+    .page-header, .tab-nav, .content { padding-left: 20px; padding-right: 20px; }
+    .tab-btn { padding: 12px 14px; font-size: 12px; }
+    .utl-row { grid-template-columns: 1fr; gap: 6px; }
+    .utl-badge-col { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="label">営業向けマニュアル</div>
+  <h1>請求書業務 ガイド</h1>
+  <div class="meta">対象：営業全員　｜　最終更新：2026年5月　｜　制度変更時に随時更新</div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('schedule', this)">📅 請求スケジュール</button>
+  <button class="tab-btn" onclick="switchTab('requests', this)">📋 申請・問い合わせ窓口</button>
+</nav>
+
+<main class="content">
+
+  <!-- TAB 1: スケジュール -->
+  <div id="tab-schedule" class="tab-panel active">
+
+    <div class="section">
+      <h2 class="section-title">月次請求スケジュール（当月分）</h2>
+
+      <div class="unified-timeline">
+
+        <div class="utl-row phase-pre">
+          <div class="utl-label">
+            <span class="utl-timing">月末8営業日前</span>
+            <span class="utl-date js-date-8"></span>
+          </div>
+          <div class="utl-body">
+            <div class="utl-title">ジョブカン提出締切</div>
+            <div class="utl-sub">当月請求・計上に関するジョブカン申請と事業部承認を完了させる</div>
+            <div class="utl-sub" style="margin-top:6px;color:#C0392B;font-weight:600;">⚠️ この締切を過ぎると当月分の変更・修正は一切受付不可。必ず期日内に承認まで完了させること。</div>
+          </div>
+          <div class="utl-badge-col"><a href="https://ssl.wf.jobcan.jp/#/request/" target="_blank" class="badge badge-jobkan" style="text-decoration:none;">ジョブカン ↗</a></div>
+        </div>
+
+        <div class="utl-row phase-pre">
+          <div class="utl-label">
+            <span class="utl-timing">月末5営業日前</span>
+            <span class="utl-date js-date-5"></span>
+          </div>
+          <div class="utl-body">
+            <div class="utl-title">受注締切 ／ 債権入金確認締切（NP）</div>
+            <div class="utl-sub">当月分の受注を確定させる（定時まで）</div>
+            <div class="utl-sub" style="margin-top:4px;color:#C0392B;font-weight:600;">⚠️ NP債権はこの日までに入金確認が取れない場合、売上落ちになります</div>
+          </div>
+          <div class="utl-badge-col"><span class="badge badge-np">NP請求</span></div>
+        </div>
+
+        <div class="utl-row phase-pre">
+          <div class="utl-label">
+            <span class="utl-timing">月末4営業日前</span>
+            <span class="utl-date js-date-4"></span>
+          </div>
+          <div class="utl-body">
+            <div class="utl-title">着地差分チェック締切</div>
+            <div class="utl-sub">予実の差分を確認・報告する</div>
+          </div>
+          <div class="utl-badge-col"></div>
+        </div>
+
+        <div class="utl-divider">月末（当月締め）</div>
+
+        <div class="utl-row phase-aumo">
+          <div class="utl-label">
+            <span class="utl-timing">月末4〜1営業日前</span>
+            <span class="utl-date js-date-aumo-range"></span>
+          </div>
+          <div class="utl-body">
+            <div class="utl-title">aumo請求 対応期間</div>
+            <div class="utl-sub">経理がaumo請求書を作成・送付。内容変更・送付先変更は期間開始前までに完了していること</div>
+          </div>
+          <div class="utl-badge-col"><span class="badge" style="background:#E8F5EE;color:#2E7D52;">aumo請求</span></div>
+        </div>
+
+        <div class="utl-divider">月末（翌月へ）</div>
+
+        <div class="utl-row phase-np">
+          <div class="utl-label">
+            <span class="utl-timing">翌月1〜3営業日</span>
+            <span class="utl-date js-date-np-range"></span>
+          </div>
+          <div class="utl-body">
+            <div class="utl-title">NP請求 発行対応期間</div>
+            <div class="utl-sub">NPシステムより請求書が発行される。顧客のマイページで確認可</div>
+          </div>
+          <div class="utl-badge-col"><span class="badge badge-np">NP請求</span></div>
+        </div>
+
+        <div class="utl-row phase-np">
+          <div class="utl-label">
+            <span class="utl-timing">翌月2営業日目</span>
+            <span class="utl-date js-date-next2"></span>
+          </div>
+          <div class="utl-body">
+            <div class="utl-title">支払請求書 回収締切 ／ 役務確認締切</div>
+            <div class="utl-sub">仕入れ側の支払請求書の提出と、役務提供の確認を定時までに完了させる</div>
+          </div>
+          <div class="utl-badge-col"></div>
+        </div>
+
+      </div>
+
+      <div class="warn-box" style="margin-top:20px;">
+        ⚠️ <strong>今月（<span class="js-month"></span>）の受注締切：</strong><strong><span class="js-deadline"></span></strong>（月末5営業日前・定時）までに対応を完了してください。
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">債権管理（NP請求のみ）</h2>
+
+      <div class="debt-card">
+        <div class="debt-row">
+          <div class="debt-icon">📌</div>
+          <div>
+            <div class="debt-title">入金確認締切</div>
+            <div class="debt-desc">受注締切日（月末5営業日前・<span class="js-date-5"></span>）までに入金確認を完了すること。<br>
+            <span style="color:#C0392B;font-weight:600;">期日までに回収できない場合は当月売上落ちになります。</span></div>
+          </div>
+        </div>
+        <div class="debt-row">
+          <div class="debt-icon">📊</div>
+          <div>
+            <div class="debt-title">債権シートの随時更新</div>
+            <div class="debt-desc">債権シートは毎週火曜日に更新されます。入金状況を確認し、自身の担当分を随時反映してください。</div>
+            <a href="https://docs.google.com/spreadsheets/d/1Dq560lmviZmFFdRgi50wUThfDFrm7PNyKHdN47QnDGU/edit?gid=1930950599#gid=1930950599" target="_blank" class="debt-link">債権シートを開く ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB 2: 申請窓口 -->
+  <div id="tab-requests" class="tab-panel">
+
+    <div class="section">
+      <h2 class="section-title">申請・問い合わせ窓口一覧</h2>
+
+      <table class="req-table">
+        <thead>
+          <tr>
+            <th style="width:18%">項目</th>
+            <th style="width:16%">手段</th>
+            <th style="width:28%">記載・添付が必要な情報</th>
+            <th style="width:18%">窓口</th>
+            <th style="width:20%">タイミング</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>送付先変更</td>
+            <td><a href="https://ssl.wf.jobcan.jp/#/request/" target="_blank" class="badge badge-jobkan" style="text-decoration:none;">ジョブカン申請 ↗</a></td>
+            <td>テンプレートに沿って入力<br><span style="font-size:12px;color:var(--muted)">（エビデンス添付あり）</span></td>
+            <td>経理担当者</td>
+            <td>月末5営業日前まで<br><span class="js-deadline" style="font-size:12px;color:var(--accent);font-weight:600;"></span></td>
+          </tr>
+          <tr>
+            <td>請求書の内容変更</td>
+            <td><span class="badge badge-slack">Slack トラッカー</span></td>
+            <td>
+              <div class="tags-list">
+                <span class="info-tag">board番号</span>
+                <span class="info-tag">取引先名</span>
+                <span class="info-tag">変更内容の詳細</span>
+              </div>
+            </td>
+            <td><span class="channel-tag">#aumo_営業_経営管理</span></td>
+            <td>月末5営業日前まで<br><span class="js-deadline" style="font-size:12px;color:var(--accent);font-weight:600;"></span></td>
+          </tr>
+          <tr>
+            <td>請求書の再発行（NP）</td>
+            <td><span class="badge badge-np">NPシステム</span></td>
+            <td>NPのシステム上でお客様が対応<br><span style="font-size:12px;color:var(--muted)">営業代行も可</span></td>
+            <td>—（お客様対応）</td>
+            <td>必要が生じ次第</td>
+          </tr>
+          <tr>
+            <td>請求書の再発行（aumo）</td>
+            <td><span class="badge badge-slack">Slack トラッカー</span></td>
+            <td>
+              <div class="tags-list">
+                <span class="info-tag">取引先名</span>
+                <span class="info-tag">対象請求書</span>
+                <span class="info-tag">再発行理由</span>
+              </div>
+            </td>
+            <td><span class="channel-tag">#aumo_営業_経営管理</span></td>
+            <td>必要が生じ次第</td>
+          </tr>
+          <tr>
+            <td>入金状況の確認</td>
+            <td><span class="badge badge-slack">Slack トラッカー</span></td>
+            <td>
+              <div class="tags-list">
+                <span class="info-tag">board番号</span>
+                <span class="info-tag">請求月</span>
+                <span class="info-tag">確認したい内容</span>
+              </div>
+            </td>
+            <td><span class="channel-tag">#aumo_営業_経営管理</span></td>
+            <td>必要が生じ次第</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-note">
+        💡 Slackの申請はチャンネルへの投稿ではなく、<strong>リクエストトラッカー機能から起票</strong>してください。投稿だと経理側で管理できない場合があります。
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="page-footer">
+  請求書業務マニュアル（営業向け）｜制度変更時に随時更新
+</footer>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function isWeekend(d) {
+    return d.getDay() === 0 || d.getDay() === 6;
+  }
+
+  function fmt(d) {
+    const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
+    return `${d.getMonth()+1}/${d.getDate()}（${dayNames[d.getDay()]}）`;
+  }
+
+  // 月末からn営業日前を返す（月末当日を1日目としてカウント）
+  function bizDaysBeforeMonthEnd(n) {
+    const today = new Date();
+    const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    let count = isWeekend(lastDay) ? 0 : 1;
+    let cur = new Date(lastDay);
+    while (count < n) {
+      cur.setDate(cur.getDate() - 1);
+      if (!isWeekend(cur)) count++;
+    }
+    return cur;
+  }
+
+  // 翌月のn番目の営業日を返す
+  function bizDayOfNextMonth(n) {
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+    let count = 0;
+    let cur = new Date(firstDay);
+    while (true) {
+      if (!isWeekend(cur)) {
+        count++;
+        if (count === n) return cur;
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const today = new Date();
+    const m = today.getMonth() + 1;
+
+    // 各締切日を計算
+    const d8  = bizDaysBeforeMonthEnd(8);
+    const d5  = bizDaysBeforeMonthEnd(5);
+    const d4  = bizDaysBeforeMonthEnd(4);
+    const d1  = bizDaysBeforeMonthEnd(1);
+    const next1 = bizDayOfNextMonth(1);
+    const next2 = bizDayOfNextMonth(2);
+    const next3 = bizDayOfNextMonth(3);
+
+    // 今月の最終日
+    const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+    // 各クラスに日付を反映
+    document.querySelectorAll('.js-month').forEach(el => el.textContent = `${m}月`);
+    document.querySelectorAll('.js-deadline').forEach(el => el.textContent = fmt(d5));
+    document.querySelectorAll('.js-deadline-5').forEach(el => el.textContent = fmt(d5));
+    document.querySelectorAll('.js-date-8').forEach(el => el.textContent = fmt(d8));
+    document.querySelectorAll('.js-date-5').forEach(el => el.textContent = fmt(d5));
+    document.querySelectorAll('.js-date-4').forEach(el => el.textContent = fmt(d4));
+    document.querySelectorAll('.js-date-aumo-range').forEach(el => el.textContent = `${fmt(d4)}〜${fmt(d1)}`);
+    document.querySelectorAll('.js-date-np-range').forEach(el => el.textContent = `${fmt(next1)}〜${fmt(next3)}`);
+    document.querySelectorAll('.js-date-next2').forEach(el => el.textContent = fmt(next2));
+  });
+</script>
+
+</body>
+</html>
